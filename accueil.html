@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Échecs Academy - Apprends les échecs comme un pro</title>
+  <meta name="description" content="Apprends les échecs en ligne : règles, stratégies, tactiques, ouvertures, exercices interactifs. Pour débutants et confirmés." />
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome pour les icônes -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #e67e22;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --accent: #f39c12;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background-color: #f8f9fa;
+    }
+
+    header {
+      background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1518709268832-4b0c1f8ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+      color: white;
+      padding: 1rem 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .logo i {
+      color: var(--secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+    }
+
+    .nav-links li {
+      margin-left: 2rem;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--secondary);
+    }
+
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1518709268832-4b0c1f8ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      margin-top: 70px;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      padding: 2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--secondary);
+      color: white;
+      padding: 0.8rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: #d35400;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(230, 126, 34, 0.4);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    section {
+      margin-bottom: 4rem;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 3rem;
+      color: var(--primary);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      transition: transform 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .feature-card i {
+      font-size: 3rem;
+      color: var(--secondary);
+      margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      font-size: 1.4rem;
+    }
+
+    .levels {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .level {
+      background: white;
+      width: 300px;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      transition: transform 0.3s;
+    }
+
+    .level:hover {
+      transform: scale(1.05);
+    }
+
+    .level-header {
+      padding: 1.5rem;
+      color: white;
+      text-align: center;
+    }
+
+    .level-beginner .level-header { background: #27ae60; }
+    .level-intermediate .level-header { background: #2980b9; }
+    .level-advanced .level-header { background: #8e44ad; }
+
+    .level-body {
+      padding: 1.5rem;
+    }
+
+    .level-body ul {
+      list-style: none;
+    }
+
+    .level-body li {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .level-body li:last-child {
+      border-bottom: none;
+    }
+
+    .level-body li i {
+      color: var(--secondary);
+      margin-right: 0.5rem;
+    }
+
+    footer {
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      padding: 3rem 0;
+    }
+
+    footer a {
+      color: var(--secondary);
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header>
+    <nav>
+      <div class="logo">
+        <i class="fas fa-chess-king"></i> Échecs Academy
+      </div>
+      <ul class="nav-links">
+        <li><a href="accueil.html">Accueil</a></li>
+        <li><a href="#apprendre">Apprentissage</a></li>
+        <li><a href="#niveaux">Niveaux</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="Profil">Profil</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="accueil">
+    <div class="hero-content">
+      <h1>Maîtrise les Échecs</h1>
+      <p>Apprends les règles, les stratégies et les tactiques gagnantes avec des cours interactifs, des exercices et des analyses de grands maîtres.</p>
+      <a href="#apprendre" class="btn">Commencer maintenant</a>
+    </div>
+  </section>
+
+  <!-- Features (maintenant des boutons) -->
+  <div class="container" id="apprendre">
+    <section>
+      <h2>↓ Choisis ton apprentissage ↓</h2>
+      <div class="features">
+        <div class="feature-card">
+          <i class="fas fa-graduation-cap"></i>
+          <h3>Cours structurés</h3>
+          <a href="cours.html" class="btn">Accéder aux cours</a>
+          <!-- Remplace # par ton lien : ex: href="cours.html" -->
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-chess-board"></i>
+          <h3>Exercices interactifs</h3>
+          <a href="puzzels.html" class="btn">Résoudre des puzzles</a>
+          <!-- Remplace # par ton lien : ex: href="exercices.html" -->
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-trophy"></i>
+          <h3>Analyse de parties</h3>
+          <a href="#" class="btn">Étudier les parties</a>
+          <!-- Remplace # par ton lien : ex: href="analyse.html" -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Levels -->
+    <section id="niveaux">
+      <h2>↓ Choisis ton niveau ↓</h2>
+      <div class="levels">
+        <div class="level level-beginner">
+          <div class="level-header">
+            <h3>Débutant</h3>
+          </div>
+          <div class="level-body">
+            <ul>
+              <li><i class="fas fa-check"></i> Règles de base</li>
+              <li><i class="fas fa-check"></i> Mouvements des pièces</li>
+              <li><i class="fas fa-check"></i> Échecs et mats simples</li>
+              <li><i class="fas fa-check"></i> Premières ouvertures</li>
+            </ul>
+            <a href="#" class="btn" style="margin-top: 1rem; display: block; text-align: center;">Démarrer</a>
+          </div>
+        </div>
+
+        <div class="level level-intermediate">
+          <div class="level-header">
+            <h3>Intermédiaire</h3>
+          </div>
+          <div class="level-body">
+            <ul>
+              <li><i class="fas fa-check"></i> Tactiques avancées</li>
+              <li><i class="fas fa-check"></i> Stratégie au milieu de jeu</li>
+              <li><i class="fas fa-check"></i> Finales classiques</li>
+              <li><i class="fas fa-check"></i> Analyse de tes parties</li>
+            </ul>
+            <a href="#" class="btn" style="margin-top: 1rem; display: block; text-align: center;">Démarrer</a>
+          </div>
+        </div>
+
+        <div class="level level-advanced">
+          <div class="level-header">
+            <h3>Avancé</h3>
+          </div>
+          <div class="level-body">
+            <ul>
+              <li><i class="fas fa-check"></i> Ouvertures complexes</li>
+              <li><i class="fas fa-check"></i> Plans stratégiques</li>
+              <li><i class="fas fa-check"></i> Calcul profond</li>
+              <li><i class="fas fa-check"></i> Préparation de tournoi</li>
+            </ul>
+            <a href="#" class="btn" style="margin-top: 1rem; display: block; text-align: center;">Démarrer</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <div class="container">
+      <p>&copy; 2025 Échecs Academy. Tous droits réservés.</p>
+      <p>Contact : <a href="mailto:contact@echecs-academy.com">contact@echecs-academy.com</a></p>
+      <p>
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Puzzles Tactiques - Échecs Academy</title>
+
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #e67e22;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gray: #95a5a6;
+      --beginner: #27ae60;
+      --intermediate: #f39c12;
+      --advanced: #e74c3c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; 
+      background: #f5f7fa; 
+      color: var(--dark); 
+      line-height: 1.7; 
+      font-size: 16px;
+    }
+
+    header {
+      background: var(--primary); 
+      color: white; 
+      padding: 1rem 0; 
+      position: fixed; 
+      width: 100%; 
+      top: 0; 
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2rem;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+    }
+
+    .nav-links li {
+      margin-left: 2rem;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--secondary);
+    }
+    .logo { 
+      font-weight: 700; 
+      font-size: 1.8rem; 
+    }
+    .logo::before { 
+      content: 'Échecs'; 
+      color: var(--secondary); 
+      margin-right: 0.5rem; 
+      font-size: 1.6rem; 
+    }
+    .back-x { 
+      color: white; 
+      text-decoration: none; 
+      font-weight: 500; 
+      margin-left: 1.5rem; 
+      margin: 20px;
+    }
+    .back-x:hover { 
+      color: var(--secondary); 
+    }
+
+    .container { 
+      max-width: 1200px; 
+      margin: 80px auto 0; 
+      display: flex; 
+      gap: 2rem; 
+      padding: 2rem; 
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px; 
+      background: white; 
+      border-radius: 15px; 
+      padding: 1.5rem; 
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      height: fit-content; 
+      position: sticky; 
+      top: 100px;
+    }
+    .sidebar h3 { 
+      color: var(--primary); 
+      margin-bottom: 1rem; 
+      font-size: 1.4rem; 
+      font-weight: 700;
+    }
+    .level-group { margin-bottom: 1.5rem; }
+    .level-title {
+      background: var(--light); 
+      padding: 0.6rem 1rem; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      color: var(--primary);
+      margin-bottom: 0.5rem; 
+      display: flex; 
+      align-items: center; 
+      gap: 0.5rem; 
+      font-size: 1rem;
+    }
+    .level-title.beginner { border-left: 4px solid var(--beginner); }
+    .level-title.intermediate { border-left: 4px solid var(--intermediate); }
+    .level-title.advanced { border-left: 4px solid var(--advanced); }
+
+    .puzzles-list { list-style: none; }
+    .puzzles-list li { margin: 0.3rem 0; }
+    .puzzles-list a {
+      display: block; 
+      padding: 0.5rem 1rem; 
+      border-radius: 8px; 
+      text-decoration: none; 
+      color: var(--dark);
+      transition: all 0.3s; 
+      font-size: 0.93rem;
+    }
+    .puzzles-list a:hover, .puzzles-list a.active {
+      background: var(--secondary); 
+      color: white; 
+      font-weight: 500;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1; 
+      background: white; 
+      border-radius: 15px; 
+      padding: 2rem; 
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    .puzzle { display: none; }
+    .puzzle.active { display: block; }
+
+    .puzzle-header { 
+      margin-bottom: 2rem; 
+      border-bottom: 1px solid #eee; 
+      padding-bottom: 1rem; 
+    }
+    .puzzle-header h1 {
+      color: var(--primary); 
+      font-size: 2.1rem; 
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .puzzle-meta { 
+      color: var(--gray); 
+      font-size: 0.9rem; 
+    }
+    .puzzle-meta span { margin-right: 1rem; }
+
+    .chessboard {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      min-width: 280px;
+      aspect-ratio: 1 / 1;
+      margin: 1.5rem auto;
+      border: 3px solid var(--primary);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .square {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.2rem, 4vw, 2rem);
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: opacity 0.2s;
+    }
+    .square.light { background: #f0d9b5; }
+    .square.dark { background: #b58863; }
+    .square:hover { opacity: 0.85; }
+    .square.selected { 
+      box-shadow: inset 0 0 0 4px #ffd700; 
+      z-index: 1;
+    }
+
+    .move-history {
+      margin: 1rem 0;
+      padding: 0.8rem;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+    .move-item { margin: 0.2rem 0; color: #495057; }
+
+    .stats {
+      display: flex; 
+      justify-content: center; 
+      gap: 2rem; 
+      margin: 1.5rem 0; 
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      background: white; 
+      padding: 1rem 1.8rem; 
+      border-radius: 10px; 
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      min-width: 100px;
+    }
+    .stat-item strong {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .feedback { 
+      padding: 1rem; 
+      border-radius: 10px; 
+      text-align: center; 
+      font-weight: 600; 
+      margin-top: 1rem; 
+      display: none; 
+    }
+    .feedback.success { background: #d4edda; color: #155724; display: block; }
+    .feedback.error { background: #f8d7da; color: #721c24; display: block; }
+
+    .btn {
+      display: inline-block; 
+      background: var(--secondary); 
+      color: white; 
+      padding: .8rem 1.8rem;
+      border: none; 
+      border-radius: 50px; 
+      font-weight: 600; 
+      margin-top: 1.5rem;
+      cursor: pointer; 
+      transition: all .3s; 
+      font-size: 1rem;
+    }
+    .btn:hover { 
+      background: #d35400; 
+      transform: translateY(-2px); 
+    }
+
+    @media (max-width: 992px) {
+      .container { flex-direction: column; }
+      .sidebar { width: 100%; position: static; }
+      .chessboard { max-width: 350px; }
+    }
+    @media (max-width: 576px) {
+      .chessboard { 
+        max-width: 320px; 
+        min-width: 260px; 
+      }
+      .square { 
+        font-size: clamp(1.1rem, 5vw, 1.8rem); 
+      }
+    }
+  </style>
+</head>
+<body>
+
+ <header>
+    <nav>
+      <div class="logo">
+        <i class="fas fa-chess-king"></i> Échecs Academy
+      </div>
+      <ul class="nav-links">
+        <li><a href="#accueil">Accueil</a></li>
+        <li><a href="#apprendre">Apprendre</a></li>
+        <li><a href="#niveaux">Niveaux</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>10 Puzzles Tactiques</h3>
+
+      <div class="level-group">
+        <div class="level-title beginner">Facile</div>
+        <ul class="puzzles-list">
+          <li><a href="#p1" class="active">1. Mat du couloir</a></li>
+          <li><a href="#p2">2. Dame en 3</a></li>
+          <li><a href="#p3">3. Tour</a></li>
+          <li><a href="#p4">4. Fou mat</a></li>
+          <li><a href="#p5">5. Deux tours</a></li>
+        </ul>
+      </div>
+
+      <div class="level-group">
+        <div class="level-title intermediate">Moyen</div>
+        <ul class="puzzles-list">
+          <li><a href="#p6">6. Fourchette en 2</a></li>
+          <li><a href="#p7">7. Clouage</a></li>
+          <li><a href="#p8">8. Enfilade</a></li>
+        </ul>
+      </div>
+
+      <div class="level-group">
+        <div class="level-title advanced">Difficile</div>
+        <ul class="puzzles-list">
+          <li><a href="#p9">9. Sacrifice dame</a></li>
+          <li><a href="#p10">10. Mat de l'opéra</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-item"><strong>0</strong> Résolus</div>
+        <div class="stat-item"><strong>0</strong> Points</div>
+        <div class="stat-item"><strong>0</strong> Série</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Pièces Unicode
+    const pieces = { 
+      'K':'♔','Q':'♕','R':'♖','B':'♗','N':'♘','P':'♙',
+      'k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'
+    };
+
+    // === TOUS LES PUZZLES (corrigés + multi-coups) ===
+    const puzzles = [
+      // 1. Mat du couloir (1 coup)
+      { id:'p1', title:'Mat du couloir', desc:'Mat en 1 coup avec la tour.', diff:'easy',
+        pos:[
+          ['','','','','','','♚',''],
+          ['','','','','','♟','♟','♟'],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','♙','♙','♙'],
+          ['♖','','','','','','','♔']
+        ],
+        sol: [{from:[7,0],to:[0,0]}]  // ♖a1 → ♖h1
+      },
+
+      // 2. Dame en 3 coups
+      { id:'p2', title:'Mat de la dame', desc:'Mat en 1 coup avec la dame.', diff:'easy',
+        pos:[
+          ['','','','','','','♚',''],
+          ['♖','♕','','','','','',''],
+          ['','','','♜','','','',''],
+          ['','','♟','♟','','','',''],
+          ['♟','','','','','','♟',''],
+          ['♗','','','','','♘','',''],
+          ['','','','','','','',''],
+          ['','','','','♔','','','']
+        ],
+        sol: [
+          {from:[1,1],to:[0,1]},  // ♕c3 → c6
+        ]
+      },
+
+      // 3. Tour (1 coup)
+      { id:'p3', title:'Tour', desc:'Mat avec la tour.', diff:'easy',
+        pos:[
+          ['','','','','','♚','','♜'],
+          ['♜','♟','♟','','♟','♟','♟','♟'],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['♙','♙','♙','','♙','♙','♙','♙'],
+          ['','','','♖','','','♔','']
+        ],
+        sol: [{from:[7,3],to:[0,3]}]
+      },
+
+      // 4. Fou mat (1 coup)
+      { id:'p4', title:'Fou mat', desc:'Le fou mate.', diff:'easy',
+        pos:[
+          ['','','','','','','♚',''],
+          ['','','','','','♟','♕','♟'],
+          ['','','','','','','♟',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','♗','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','','♔']
+        ],
+        sol: [{from:[5,2],to:[1,6]}]
+      },
+
+      // 5. Deux tours (1 coup)
+      { id:'p5', title:'Deux tours', desc:'Mat avec les tours.', diff:'easy',
+        pos:[
+          ['','','','','♚','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','♖','','','',''],
+          ['♖','','','','','','','♔']
+        ],
+        sol: [{from:[6,3],to:[0,3]}]
+      },
+
+      // 6. Fourchette en 2 coups
+      { id:'p6', title:'Fourchette en 2', desc:'Gagnez la dame en 2 coups.', diff:'medium',
+        pos:[
+          ['♜','','♝','♛','♚','♝','♞','♜'],
+          ['♟','♟','♟','♟','','♟','♟','♟'],
+          ['','','♞','','','♞','',''],
+          ['','','','♟','','','',''],
+          ['','','','♙','','','',''],
+          ['','','♘','','','♘','',''],
+          ['♙','♙','♙','','','♙','♙','♙'],
+          ['♖','♘','♗','♕','♔','♗','','♖']
+        ],
+        sol: [
+          {from:[5,2],to:[3,3]},  // ♘c3 → d5
+          {from:[3,3],to:[1,3]}   // ♘d5 → d7 (prend dame)
+        ]
+      },
+
+      // 7. Clouage (1 coup)
+      { id:'p7', title:'Clouage', desc:'Gagnez la dame clouée.', diff:'medium',
+        pos:[
+          ['♜','','♝','♛','♚','♝','♞','♜'],
+          ['♟','♟','♟','','♟','♟','♟','♟'],
+          ['','','♞','','','♞','',''],
+          ['','','','♟','','','',''],
+          ['','','♗','♙','','','',''],
+          ['','','','','','','',''],
+          ['♙','♙','♙','','','♙','♙','♙'],
+          ['♖','♘','♗','♕','♔','','♘','♖']
+        ],
+        sol: [{from:[4,2],to:[1,5]}]
+      },
+
+      // 8. Enfilade (1 coup)
+      { id:'p8', title:'Enfilade', desc:'Gagnez la dame par enfilade.', diff:'medium',
+        pos:[
+          ['♜','','','♛','♚','','','♜'],
+          ['♟','♟','♟','','♟','♟','♟','♟'],
+          ['','','','','','','',''],
+          ['','','','','♟','','',''],
+          ['','','','','♙','','',''],
+          ['','','','','','','',''],
+          ['♙','♙','♙','','','♙','♙','♙'],
+          ['♖','','♗','♕','♔','♗','♘','♖']
+        ],
+        sol: [{from:[7,0],to:[0,0]}]
+      },
+
+      // 9. Sacrifice dame (2 coups)
+      { id:'p9', title:'Sacrifice dame', desc:'Sacrifiez pour mater.', diff:'hard',
+        pos:[
+          ['♜','','','','','♜','♚',''],
+          ['♟','♟','♟','','','♟','♝','♟'],
+          ['','','','','','♞','♟',''],
+          ['','','','','','','',''],
+          ['','','','','♙','','',''],
+          ['','','♘','','','♘','',''],
+          ['♙','♙','♙','♕','','♙','♙','♙'],
+          ['♖','','♗','','♔','♖','','']
+        ],
+        sol: [
+          {from:[6,3],to:[0,6]},  // ♕d2 → h8+
+          {from:[7,5],to:[0,5]}   // ♖h1 → h8#
+        ]
+      },
+
+      // 10. Mat de l'opéra (1 coup)
+      { id:'p10', title:'Mat de l\'opéra', desc:'Mat célèbre.', diff:'hard',
+        pos:[
+          ['','','','','','♜','♚',''],
+          ['♟','♟','♟','','','♟','♟','♟'],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['','','','','','','',''],
+          ['♙','♙','♙','','','♙','♙','♙'],
+          ['','','♗','','♖','','','♔']
+        ],
+        sol: [{from:[7,4],to:[0,5]}]
+      }
+    ];
+
+    let selected = null, board = [], moveCount = 0;
+    const stats = { solved: 0, score: 0, streak: 0 };
+
+    function $(id) { return document.getElementById(id); }
+
+    function createPuzzleHTML(p, i) {
+      const article = document.createElement('article');
+      article.id = p.id;
+      article.className = 'puzzle';
+      article.innerHTML = `
+        <div class="puzzle-header">
+          <h1>${i + 1}. ${p.title}</h1>
+          <div class="puzzle-meta">
+            <span>${p.sol.length} coup${p.sol.length > 1 ? 's' : ''}</span>
+            <span id="${p.id}-diff" class="difficulty ${p.diff}"></span>
+          </div>
+        </div>
+        <p id="${p.id}-desc"></p>
+        <div id="${p.id}-feedback" class="feedback"></div>
+        <div id="${p.id}-history" class="move-history"><p style="color:#999;">Aucun coup</p></div>
+        <button class="btn" onclick="nextPuzzle('#p${i === 9 ? 1 : i + 2}')">Puzzle suivant</button>
+      `;
+      return article;
+    }
+
+    function initPuzzle(idx) {
+      const p = puzzles[idx];
+      board = p.pos.map(r => [...r]);
+      moveCount = 0;
+      selected = null;
+
+      const puzzle = $(p.id);
+      puzzle.querySelector('h1').textContent = `${idx + 1}. ${p.title}`;
+      $(`${p.id}-desc`).textContent = p.desc;
+      const diff = $(`${p.id}-diff`);
+      diff.textContent = p.diff === 'easy' ? 'Facile' : p.diff === 'medium' ? 'Moyen' : 'Difficile';
+      diff.className = 'difficulty ' + p.diff;
+      $(`${p.id}-feedback`).style.display = 'none';
+      $(`${p.id}-history`).innerHTML = '<p style="color:#999;">Aucun coup</p>';
+
+      renderBoard(p.id, idx + 1);
+    }
+
+    function renderBoard(puzzleId, num) {
+      let boardEl = $(`board${num}`);
+      if (!boardEl) {
+        boardEl = document.createElement('div');
+        boardEl.id = `board${num}`;
+        boardEl.className = 'chessboard';
+        $(puzzleId).insertBefore(boardEl, $(`${puzzleId}-feedback`));
+      }
+      boardEl.innerHTML = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('div');
+          sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+          sq.dataset.row = r; sq.dataset.col = c;
+          if (board[r][c]) sq.textContent = board[r][c]; // Déjà en symbole Unicode
+          sq.onclick = () => handleClick(r, c, puzzleId);
+          boardEl.appendChild(sq);
+        }
+      }
+    }
+
+    function handleClick(r, c, pid) {
+      const piece = board[r][c];
+      if (!selected) {
+        if (piece && (piece === '♔' || piece === '♕' || piece === '♖' || piece === '♗' || piece === '♘' || piece === '♙')) {
+          selected = { r, c, pid };
+          highlight(r, c, pid);
+        }
+      } else if (selected.r === r && selected.c === c) {
+        selected = null;
+        clearHighlight(pid);
+      } else {
+        if (isValidMove(selected.r, selected.c, r, c)) {
+          makeMove(selected.r, selected.c, r, c, pid);
+        } else if (piece && (piece === '♔' || piece === '♕' || piece === '♖' || piece === '♗' || piece === '♘' || piece === '♙')) {
+          clearHighlight(selected.pid);
+          selected = { r, c, pid };
+          highlight(r, c, pid);
+        } else {
+          selected = null;
+          clearHighlight(pid);
+        }
+      }
+    }
+
+    function highlight(r, c, pid) {
+      clearHighlight(pid);
+      const idx = puzzles.findIndex(p => p.id === pid);
+      const sq = document.querySelector(`#board${idx + 1} [data-row="${r}"][data-col="${c}"]`);
+      if (sq) sq.classList.add('selected');
+    }
+
+    function clearHighlight(pid) {
+      const idx = puzzles.findIndex(p => p.id === pid);
+      const board = $(`board${idx + 1}`);
+      if (board) board.querySelectorAll('.square').forEach(s => s.classList.remove('selected'));
+    }
+
+    function isValidMove(fr, fc, tr, tc) {
+      if (fr === tr && fc === tc) return false;
+      const target = board[tr][tc];
+      const whitePieces = ['♔','♕','♖','♗','♘','♙'];
+      const blackPieces = ['♚','♛','♜','♝','♞','♟'];
+      const movingPiece = board[fr][fc];
+      const isWhite = whitePieces.includes(movingPiece);
+      return !target || (blackPieces.includes(target) && isWhite) || (whitePieces.includes(target) && !isWhite);
+    }
+
+    function makeMove(fr, fc, tr, tc, pid) {
+      board[tr][tc] = board[fr][fc];
+      board[fr][fc] = '';
+      moveCount++;
+      addMoveToHistory(fr, fc, tr, tc, pid);
+      clearHighlight(pid);
+      const idx = puzzles.findIndex(p => p.id === pid);
+      renderBoard(pid, idx + 1);
+      checkSolution(fr, fc, tr, tc, pid);
+    }
+
+    function addMoveToHistory(fr, fc, tr, tc, pid) {
+      const hist = $(`${pid}-history`);
+      if (moveCount === 1) hist.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = 'move-item';
+      div.textContent = `${moveCount}. ${String.fromCharCode(97 + fc)}${8 - fr} → ${String.fromCharCode(97 + tc)}${8 - tr}`;
+      hist.appendChild(div);
+    }
+
+    function checkSolution(fr, fc, tr, tc, pid) {
+      const idx = puzzles.findIndex(p => p.id === pid);
+      const solutionMoves = puzzles[idx].sol;
+      const currentMoveIndex = moveCount - 1;
+
+      const expected = solutionMoves[currentMoveIndex];
+      if (expected && expected.from[0] === fr && expected.from[1] === fc && 
+          expected.to[0] === tr && expected.to[1] === tc) {
+
+        showFeedback(pid, true, `Coup ${moveCount}/${solutionMoves.length} correct !`);
+
+        if (moveCount === solutionMoves.length) {
+          setTimeout(() => {
+            showFeedback(pid, true, 'PUZZLE RÉSOLU !');
+            stats.solved++;
+            stats.score += puzzles[idx].diff === 'easy' ? 10 : puzzles[idx].diff === 'medium' ? 25 : 50;
+            stats.streak++;
+            updateStats();
+            const board = $(`board${idx + 1}`);
+            board.style.pointerEvents = 'none';
+          }, 800);
+        }
+      } else {
+        showFeedback(pid, false, 'Incorrect. Recommencez.');
+        setTimeout(() => initPuzzle(idx), 1500);
+      }
+    }
+
+    function showFeedback(pid, success, msg) {
+      const f = $(`${pid}-feedback`);
+      f.className = 'feedback ' + (success ? 'success' : 'error');
+      f.textContent = msg;
+      f.style.display = 'block';
+    }
+
+    function nextPuzzle(id) { showPuzzle(id); }
+
+    function showPuzzle(id) {
+      document.querySelectorAll('.puzzle').forEach(p => p.classList.remove('active'));
+      const el = document.querySelector(id);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.puzzles-list a').forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`a[href="${id}"]`);
+      if (link) link.classList.add('active');
+      const idx = puzzles.findIndex(p => p.id === id.slice(1));
+      if (idx !== -1) initPuzzle(idx);
+      history.pushState(null, null, id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStats() {
+      document.querySelectorAll('.stat-item strong').forEach((s, i) => {
+        s.textContent = [stats.solved, stats.score, stats.streak][i];
+      });
+    }
+
+    // Initialisation
+    window.addEventListener('load', () => {
+      const main = document.querySelector('.main-content');
+      puzzles.forEach((p, i) => {
+        const article = createPuzzleHTML(p, i);
+        main.appendChild(article);
+      });
+
+      document.querySelectorAll('.puzzles-list a').forEach(a => {
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          showPuzzle(a.getAttribute('href'));
+        });
+      });
+
+      const hash = window.location.hash || '#p1';
+      showPuzzle(hash);
+    });
+
+    window.addEventListener('popstate', () => {
+      const hash = window.location.hash || '#p1';
+      showPuzzle(hash);
+    });
+  </script>
+</body>
+</html>

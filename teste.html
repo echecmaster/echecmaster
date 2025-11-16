@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Localisateur de Case - Système [ligne, colonne]</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #2c3e50;
+      padding: 2rem;
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 1rem;
+    }
+    .info {
+      background: #e9ecef;
+      padding: 1rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+      font-family: monospace;
+      font-size: 1.1rem;
+    }
+
+    /* ÉCHIQUIER FIXE */
+    .chessboard {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1;
+      margin: 2rem auto;
+      border: 3px solid #2c3e50;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    .square {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #555;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .square.light { background: #f0d9b5; }
+    .square.dark { background: #b58863; color: #f0d9b5; }
+
+    /* Surbrillance */
+    .highlighted {
+      background: #ffd700 !important;
+      box-shadow: inset 0 0 0 4px #e67e22 !important;
+      color: #2c3e50 !important;
+      font-weight: bold;
+      z-index: 10;
+    }
+
+    /* Étiquettes fixes */
+    .col-label, .row-label {
+      position: absolute;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+    .col-label { bottom: 2px; }
+    .row-label { left: 2px; }
+
+    /* Formulaire */
+    .input-group {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+    label {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+    input {
+      width: 80px;
+      padding: 0.5rem;
+      font-size: 1rem;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .btn {
+      background: #e67e22;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #d35400;
+    }
+
+    .note {
+      font-size: 0.9rem;
+      color: #7f8c8d;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 500px) {
+      .chessboard { max-width: 320px; }
+      .square { font-size: 0.7rem; }
+      input { width: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Localisateur de Case</h1>
+    <p>Système identique à ton code : <code>[ligne, colonne]</code> → ligne 0 = haut, colonne 0 = gauche</p>
+
+    <div class="input-group">
+      <div>
+        <label for="row">Ligne (x)</label><br>
+        <input type="number" id="row" min="0" max="7" value="7" />
+      </div>
+      <div>
+        <label for="col">Colonne (y)</label><br>
+        <input type="number" id="col" min="0" max="7" value="5" />
+      </div>
+      <div>
+        <button class="btn" onclick="locate()">Localiser</button>
+      </div>
+    </div>
+
+    <div class="info" id="info">
+      Entrez x et y → clique sur "Localiser"
+    </div>
+
+    <div class="chessboard" id="board"></div>
+
+    <p class="note">
+      <strong>Exemple :</strong> x=7, y=5 → <code>[7,5]</code> → case <strong>f1</strong>
+    </p>
+  </div>
+
+  <script>
+    const files = ['a', 'b', 'c', 'd', 'e', 'f', 'b', 'h'];
+    const ranks = ['8', '7', '6', '5', '4', '3', '2', '1'];
+
+    // Générer le plateau une seule fois
+    const board = document.getElementById('board');
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+        sq.dataset.row = r;
+        sq.dataset.col = c;
+
+        // Afficher coordonnées [r,c]
+        const coord = document.createElement('div');
+        coord.style.fontSize = '0.65rem';
+        coord.textContent = `[${r},${c}]`;
+        sq.appendChild(coord);
+
+        // Étiquettes bord
+        if (r === 7) {
+          const colLabel = document.createElement('div');
+          colLabel.className = 'col-label';
+          colLabel.textContent = files[c];
+          sq.appendChild(colLabel);
+        }
+        if (c === 0) {
+          const rowLabel = document.createElement('div');
+          rowLabel.className = 'row-label';
+          rowLabel.textContent = ranks[r];
+          sq.appendChild(rowLabel);
+        }
+
+        board.appendChild(sq);
+      }
+    }
+
+    function locate() {
+      const row = parseInt(document.getElementById('row').value);
+      const col = parseInt(document.getElementById('col').value);
+
+      // Réinitialiser
+      document.querySelectorAll('.square').forEach(s => s.classList.remove('highlighted'));
+
+      if (isNaN(row) || isNaN(col) || row < 0 || row > 7 || col < 0 || col > 7) {
+        document.getElementById('info').innerHTML = '<span style="color:red;">Erreur : x et y doivent être entre 0 et 7</span>';
+        return;
+      }
+
+      // Surligner
+      const target = document.querySelector(`.square[data-row="${row}"][data-col="${col}"]`);
+      if (target) target.classList.add('highlighted');
+
+      // Notation
+      const notation = files[col] + ranks[row];
+      document.getElementById('info').innerHTML = `
+        <strong>Case trouvée !</strong><br>
+        <code>[${row}, ${col}]</code> → <strong>${notation}</strong>
+      `;
+    }
+
+    // Localiser au chargement
+    window.onload = locate;
+  </script>
+</body>
+</html>

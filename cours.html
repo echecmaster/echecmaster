@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Échecs Academy - 30 Leçons Complètes</title>
+  <meta name="description" content="Cours d'échecs interactifs : 30 leçons avec exercices cliquables, échiquier et navigation." />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  
+  <!-- Chessboard.js (pour future intégration interactive) -->
+  <link rel="stylesheet" href="https://unpkg.com/chessboardjs@0.3.0/dist/chessboard-0.3.0.min.css"/>
+
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #e67e22;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gray: #95a5a6;
+      --beginner: #27ae60;
+      --intermediate: #2980b9;
+      --advanced: #8e44ad;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Roboto', sans-serif; background: #f5f7fa; color: var(--dark); line-height: 1.7; }
+
+    header {
+      background: var(--primary); color: white; padding: 1rem 0; position: fixed; width: 100%; top: 0; z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; }
+    .logo i { color: var(--secondary); }
+    .back-x { color: white; text-decoration: none; font-weight: 500; }
+    .back-x:hover { color: var(--secondary); }
+    
+    .nav-links li {
+      margin-left: 2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+    }
+
+    .container { max-width: 1200px; margin: 80px auto 0; display: flex; gap: 2rem; padding: 2rem; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px; background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      height: fit-content; position: sticky; top: 100px;
+    }
+    .sidebar h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 1rem; font-size: 1.4rem; }
+    .level-group { margin-bottom: 1.5rem; }
+    .level-title {
+      background: var(--light); padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; color: var(--primary);
+      margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1rem;
+    }
+    .level-title.beginner { border-left: 4px solid var(--beginner); }
+    .level-title.intermediate { border-left: 4px solid var(--intermediate); }
+    .level-title.advanced { border-left: 4px solid var(--advanced); }
+
+    .lessons-list { list-style: none; }
+    .lessons-list li { margin: 0.3rem 0; }
+    .lessons-list a {
+      display: block; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; color: var(--dark);
+      transition: all 0.3s; font-size: 0.93rem;
+    }
+    .lessons-list a:hover, .lessons-list a.active {
+      background: var(--secondary); color: white; font-weight: 500;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1; background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    .lesson { display: none; }
+    .lesson.active { display: block; }
+    .lesson-header { margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+    .lesson-header h1 {
+      font-family: 'Playfair Display', serif; color: var(--primary); font-size: 2.1rem; margin-bottom: 0.5rem;
+    }
+    .lesson-meta { color: var(--gray); font-size: 0.9rem; }
+    .lesson-meta span { margin-right: 1rem; }
+    .lesson-meta i { color: var(--secondary); }
+
+    .lesson-content h2 { color: var(--primary); margin: 1.5rem 0 1rem; font-size: 1.5rem; }
+    .board-img {
+      width: 100%; max-width: 380px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      margin: 1rem auto; display: block;
+    }
+
+    .exercises {
+      background: #f8f9fa; padding: 1.5rem; border-radius: 12px; margin: 2rem 0;
+    }
+    .exercise {
+      background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;
+      border-left: 4px solid var(--secondary); cursor: pointer; transition: all 0.3s;
+    }
+    .exercise:hover { background: #f1f3f5; }
+    .exercise h4 { margin: 0 0 0.5rem; color: var(--primary); font-weight: 600; }
+    .answer { display: none; margin-top: 0.5rem; color: var(--secondary); font-weight: 500; }
+    .exercise.active .answer { display: block; }
+
+    .next-lesson {
+      display: inline-block; background: var(--secondary); color: white; padding: 0.8rem 1.5rem;
+      border-radius: 50px; text-decoration: none; font-weight: 600; margin-top: 2rem; transition: all 0.3s;
+      cursor: pointer; border: none; font-size: 1rem;
+    }
+    .next-lesson:hover { background: #d35400; transform: translateX(5px); }
+
+    @media (max-width: 992px) {
+      .container { flex-direction: column; }
+      .sidebar { width: 100%; position: static; }
+    }
+    @media (max-width: 576px) {
+      .board-img { max-width: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">Échecs Academy</div>
+      <div>
+        <a href="accueil.html" class="back-x">Accueil</a>
+        <a href="cours.html" class="back-x">Apprendre</a>
+        <a href="puzzels.html" class="back-x">Puzzles</a>
+        <a href="contact.html" class="back-x">Contact</a>
+      </div>
+    </nav>
+  </header>
+  <!-- FIN DU HEADER -->
+
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h3>30 Leçons</h3>
+
+      <!-- DÉBUTANT -->
+      <div class="level-group">
+        <div class="level-title beginner">Débutant</div>
+        <ul class="lessons-list">
+          <li><a href="#d1" class="active">1. L'échiquier</a></li>
+          <li><a href="#d2">2. Le pion</a></li>
+          <li><a href="#d3">3. Le cavalier</a></li>
+          <li><a href="#d4">4. Tour & fou</a></li>
+          <li><a href="#d5">5. Dame & roi</a></li>
+          <li><a href="#d6">6. Échec & mat</a></li>
+          <li><a href="#d7">7. Prise en passant</a></li>
+          <li><a href="#d8">8. Promotion</a></li>
+          <li><a href="#d9">9. Roquer</a></li>
+          <li><a href="#d10">10. Ouverture italienne</a></li>
+        </ul>
+      </div>
+
+      <!-- INTERMÉDIAIRE -->
+      <div class="level-group">
+        <div class="level-title intermediate">Intermédiaire</div>
+        <ul class="lessons-list">
+          <li><a href="#i1">1. Fourchette</a></li>
+          <li><a href="#i2">2. Clouage</a></li>
+          <li><a href="#i3">3. Enfilade</a></li>
+          <li><a href="#i4">4. Attaque double</a></li>
+          <li><a href="#i5">5. Contrôle du centre</a></li>
+          <li><a href="#i6">6. Développement rapide</a></li>
+          <li><a href="#i7">7. Pions faibles</a></li>
+          <li><a href="#i8">8. Défense solide</a></li>
+          <li><a href="#i9">9. Milieu de jeu</a></li>
+          <li><a href="#i10">10. Analyse de partie</a></li>
+        </ul>
+      </div>
+
+      <!-- AVANCÉ -->
+      <div class="level-group">
+        <div class="level-title advanced">Avancé</div>
+        <ul class="lessons-list">
+          <li><a href="#a1">1. Gambit dame refusé</a></li>
+          <li><a href="#a2">2. Défense sicilienne</a></li>
+          <li><a href="#a3">3. Finales de pions</a></li>
+          <li><a href="#a4">4. Opposition</a></li>
+          <li><a href="#a5">5. Règle du carré</a></li>
+          <li><a href="#a6">6. Zugzwang</a></li>
+          <li><a href="#a7">7. Calcul profond</a></li>
+          <li><a href="#a8">8. Prophylaxie</a></li>
+          <li><a href="#a9">9. Sacrifice positionnel</a></li>
+          <li><a href="#a10">10. Préparation de tournoi</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content (inchangé) -->
+    <main class="main-content">
+
+      <!-- === DÉBUTANT === -->
+      <article id="d1" class="lesson active">
+        <div class="lesson-header">
+          <h1>1. L'échiquier et les cases</h1>
+          <div class="lesson-meta">
+            <span>12 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>L'échiquier est un carré de 8×8 cases, soit <strong>64 cases</strong>. Chaque case est identifiée par une <strong>lettre (a à h)</strong> et un <strong>chiffre (1 à 8)</strong>.</p>
+          <p><strong>Règle essentielle :</strong> Pour les Blancs, la case en bas à droite (h1) doit être <strong>claire</strong>.</p>
+          <img src="https://i.imgur.com/6x9xKkZ.png" alt="Échiquier" class="board-img">
+          <div class="exercises">
+            <h3>Exercices (clique pour voir la réponse)</h3>
+            <div class="exercise">
+              <h4>Combien de cases sur un échiquier ?</h4>
+              <div class="answer">64 cases (8×8)</div>
+            </div>
+            <div class="exercise">
+              <h4>Quelle case est a1 ?</h4>
+              <div class="answer">Sombre (pour les Blancs)</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d2">Suivant → Le pion</button>
+        </div>
+      </article>
+
+      <article id="d2" class="lesson">
+        <div class="lesson-header">
+          <h1>2. Le pion</h1>
+          <div class="lesson-meta">
+            <span>15 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le pion avance <strong>tout droit</strong> d'une case. Au <strong>premier coup</strong>, il peut avancer de <strong>2 cases</strong>.</p>
+          <p>Il capture <strong>en diagonale</strong> (gauche ou droite).</p>
+          <img src="https://i.imgur.com/3y5n2kP.png" alt="Pion" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quand un pion peut-il avancer de 2 cases ?</h4>
+              <div class="answer">Seulement au premier coup (depuis sa position initiale)</div>
+            </div>
+            <div class="exercise">
+              <h4>Comment capture-t-il ?</h4>
+              <div class="answer">En diagonale</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d3">Suivant → Le cavalier</button>
+        </div>
+      </article>
+
+      <article id="d3" class="lesson">
+        <div class="lesson-header">
+          <h1>3. Le cavalier</h1>
+          <div class="lesson-meta">
+            <span>14 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Mouvement en <strong>« L »</strong> : 2 cases dans une direction + 1 perpendiculaire.</p>
+          <p><strong>Il saute par-dessus les pièces</strong> (alliées ou ennemies).</p>
+          <img src="https://i.imgur.com/8n3xLmN.png" alt="Cavalier" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Le cavalier peut-il sauter ?</h4>
+              <div class="answer">Oui, c'est la seule pièce qui peut sauter</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d4">Suivant → Tour & fou</button>
+        </div>
+      </article>
+
+      <article id="d4" class="lesson">
+        <div class="lesson-header">
+          <h1>4. Tour et fou</h1>
+          <div class="lesson-meta">
+            <span>16 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p><strong>Tour</strong> : se déplace horizontalement et verticalement.<br><strong>Fou</strong> : se déplace en diagonale (il reste sur la même couleur).</p>
+          <img src="https://i.imgur.com/7mN2xKp.png" alt="Tour et fou" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Le fou change-t-il de couleur ?</h4>
+              <div class="answer">Non, il reste toujours sur la même couleur de cases</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d5">Suivant → Dame & roi</button>
+        </div>
+      </article>
+
+      <article id="d5" class="lesson">
+        <div class="lesson-header">
+          <h1>5. Dame et roi</h1>
+          <div class="lesson-meta">
+            <span>12 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p><strong>Dame</strong> : se déplace sur toutes les lignes et diagonales.<br><strong>Roi</strong> : 1 case dans toutes les directions.</p>
+          <img src="https://i.imgur.com/9kLmPqR.png" alt="Dame et roi" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Qui est la pièce la plus puissante ?</h4>
+              <div class="answer">La dame</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d6">Suivant → Échec & mat</button>
+        </div>
+      </article>
+
+      <article id="d6" class="lesson">
+        <div class="lesson-header">
+          <h1>6. Échec et mat</h1>
+          <div class="lesson-meta">
+            <span>15 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p><strong>Échec</strong> : le roi est attaqué.<br><strong>Mat</strong> : échec et aucun coup légal pour s'en sortir.</p>
+          <img src="https://i.imgur.com/4xPzLmN.png" alt="Mat" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Peut-on ignorer un échec ?</h4>
+              <div class="answer">Non, il faut impérativement parer l'échec</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d7">Suivant → Prise en passant</button>
+        </div>
+      </article>
+
+      <article id="d7" class="lesson">
+        <div class="lesson-header">
+          <h1>7. Prise en passant</h1>
+          <div class="lesson-meta">
+            <span>18 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Un pion qui avance de 2 cases depuis sa position initiale peut être capturé comme s'il n'avait avancé que d'une case (à la condition que le pion adverse soit placé correctement). Cette capture doit être réalisée <strong>immédiatement</strong> au coup suivant.</p>
+          <img src="https://i.imgur.com/5kLmN2x.png" alt="Prise en passant" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quand peut-on faire une prise en passant ?</h4>
+              <div class="answer">Juste après le double pas du pion adverse (au coup suivant uniquement)</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d8">Suivant → Promotion</button>
+        </div>
+      </article>
+
+      <article id="d8" class="lesson">
+        <div class="lesson-header">
+          <h1>8. Promotion du pion</h1>
+          <div class="lesson-meta">
+            <span>14 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Un pion qui atteint la 8e rangée (pour les Blancs) ou la 1re rangée (pour les Noirs) est promu : il devient soit une dame, une tour, un fou ou un cavalier, au choix du joueur.</p>
+          <img src="https://i.imgur.com/8nLmPqR.png" alt="Promotion" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Que devient le pion le plus souvent ?</h4>
+              <div class="answer">La dame (promotion la plus courante)</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d9">Suivant → Roquer</button>
+        </div>
+      </article>
+
+      <article id="d9" class="lesson">
+        <div class="lesson-header">
+          <h1>9. Roquer</h1>
+          <div class="lesson-meta">
+            <span>16 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Mouvement spécial : le roque associe le roi et une tour. On distingue le petit roque (côté roi) et le grand roque (côté dame). Conditions : ni le roi ni la tour ne doivent avoir bougé, il ne doit pas y avoir de pièces entre eux et le roi ne doit pas être en échec ni traverser une case attaquée.</p>
+          <img src="https://i.imgur.com/3xLmN2k.png" alt="Roque" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quand ne peut-on pas roquer ?</h4>
+              <div class="answer">Si le roi ou la tour a déjà bougé, ou si le roi est en échec ou traverse une case attaquée</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d10">Suivant → Ouverture italienne</button>
+        </div>
+      </article>
+
+      <article id="d10" class="lesson">
+        <div class="lesson-header">
+          <h1>10. Ouverture italienne</h1>
+          <div class="lesson-meta">
+            <span>20 min</span>
+            <span>Débutant</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La partie commence souvent par : <strong>1. e4 e5 2. Cf3 Cc6 3. Fc4</strong>. C'est une ouverture qui vise le contrôle du centre et une attaque rapide sur la faiblesse f7.</p>
+          <img src="https://i.imgur.com/9kPzLmN.png" alt="Italienne" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Pourquoi jouer Fc4 ?</h4>
+              <div class="answer">Pour contrôler le centre et menacer la case f7</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i1">Niveau suivant → Fourchette</button>
+        </div>
+      </article>
+
+      <!-- === INTERMÉDIAIRE === -->
+      <article id="i1" class="lesson">
+        <div class="lesson-header">
+          <h1>1. La fourchette</h1>
+          <div class="lesson-meta">
+            <span>20 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Une fourchette est une attaque où une pièce menace simultanément deux (ou plusieurs) pièces adverses. Elle force souvent un gain matériel.</p>
+          <img src="https://i.imgur.com/5kLmN2x.png" alt="Fourchette" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle pièce excelle dans les fourchettes ?</h4>
+              <div class="answer">Le cavalier est souvent redoutable pour les fourchettes</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i2">Suivant → Clouage</button>
+        </div>
+      </article>
+
+      <article id="i2" class="lesson">
+        <div class="lesson-header">
+          <h1>2. Le clouage</h1>
+          <div class="lesson-meta">
+            <span>22 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le clouage (ou piège) se produit quand une pièce ne peut pas bouger sans exposer une pièce plus importante derrière elle (souvent le roi).</p>
+          <img src="https://i.imgur.com/8nLmPqR.png" alt="Clouage" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Qui peut clouer ?</h4>
+              <div class="answer">Le fou, la tour et la dame</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i3">Suivant → Enfilade</button>
+        </div>
+      </article>
+
+      <article id="i3" class="lesson">
+        <div class="lesson-header">
+          <h1>3. L'enfilade</h1>
+          <div class="lesson-meta">
+            <span>18 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Une enfilade est une attaque où une pièce attaquée se déplace et révèle une attaque sur une autre pièce derrière elle. C'est l'inverse du clouage.</p>
+          <img src="https://i.imgur.com/7mN2xKp.png" alt="Enfilade" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle est la différence entre clouage et enfilade ?</h4>
+              <div class="answer">Le clouage immobilise une pièce; l'enfilade frappe une pièce qui, en se déplaçant, expose une autre cible</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i4">Suivant → Attaque double</button>
+        </div>
+      </article>
+
+      <article id="i4" class="lesson">
+        <div class="lesson-header">
+          <h1>4. L'attaque double</h1>
+          <div class="lesson-meta">
+            <span>20 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>L'attaque double est une manœuvre où une pièce attaque simultanément deux cibles distinctes (pions, pièces ou cases importantes).</p>
+          <img src="https://i.imgur.com/5kLmN2x.png" alt="Attaque double" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Donne un exemple de pièce qui réalise une attaque double.</h4>
+              <div class="answer">La dame ou le cavalier peuvent souvent faire une attaque double</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i5">Suivant → Contrôle du centre</button>
+        </div>
+      </article>
+
+      <article id="i5" class="lesson">
+        <div class="lesson-header">
+          <h1>5. Contrôle du centre</h1>
+          <div class="lesson-meta">
+            <span>25 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Contrôler le centre (cases d4, d5, e4, e5) permet de donner de la mobilité à vos pièces et d'accroître l'influence sur le plateau.</p>
+          <img src="https://i.imgur.com/9kPzLmN.png" alt="Contrôle du centre" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Pourquoi contrôler le centre ?</h4>
+              <div class="answer">Pour améliorer la mobilité et coordonner les pièces plus facilement</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i6">Suivant → Développement rapide</button>
+        </div>
+      </article>
+
+      <article id="i6" class="lesson">
+        <div class="lesson-header">
+          <h1>6. Développement rapide</h1>
+          <div class="lesson-meta">
+            <span>20 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le développement rapide consiste à activer vos pièces (cavaliers, fous, tours) rapidement et efficacement, sans créer des faiblesses.</p>
+          <img src="https://i.imgur.com/8n3xLmN.png" alt="Développement" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle règle simple pour le développement ?</h4>
+              <div class="answer">Ne pas sortir la dame trop tôt; développer cavaliers et fous d'abord</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i7">Suivant → Pions faibles</button>
+        </div>
+      </article>
+
+      <article id="i7" class="lesson">
+        <div class="lesson-header">
+          <h1>7. Pions faibles</h1>
+          <div class="lesson-meta">
+            <span>18 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Un pion faible est souvent isolé, doublé ou passé sans soutien. Les pions faibles sont des cibles à long terme.</p>
+          <img src="https://i.imgur.com/3y5n2kP.png" alt="Pions faibles" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Donne un exemple de pion faible.</h4>
+              <div class="answer">Un pion isolé sur la colonne d sans pions adjacents</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i8">Suivant → Défense solide</button>
+        </div>
+      </article>
+
+      <article id="i8" class="lesson">
+        <div class="lesson-header">
+          <h1>8. Défense solide</h1>
+          <div class="lesson-meta">
+            <span>22 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La défense solide consiste à neutraliser les menaces adverses, consolider sa position et chercher les contre-chances.</p>
+          <img src="https://i.imgur.com/7mN2xKp.png" alt="Défense solide" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle est une bonne habitude défensive ?</h4>
+              <div class="answer">Protéger les cases clés et éviter de créer des faiblesses</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i9">Suivant → Milieu de jeu</button>
+        </div>
+      </article>
+
+      <article id="i9" class="lesson">
+        <div class="lesson-header">
+          <h1>9. Le milieu de jeu</h1>
+          <div class="lesson-meta">
+            <span>25 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le milieu de jeu est la phase où les plans stratégiques se mettent en place : attaques, échanges, création de faiblesses, préparation des finales.</p>
+          <img src="https://i.imgur.com/9kPzLmN.png" alt="Milieu de jeu" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quel est l'objectif principal au milieu de jeu ?</h4>
+              <div class="answer">Transformer un avantage (espace, matériel, initiative) en victoire</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#i10">Suivant → Analyse de partie</button>
+        </div>
+      </article>
+
+      <article id="i10" class="lesson">
+        <div class="lesson-header">
+          <h1>10. Analyse de partie</h1>
+          <div class="lesson-meta">
+            <span>30 min</span>
+            <span>Intermédiaire</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Analyser ses parties permet d'identifier les erreurs, les bons coups et d'améliorer son plan de formation. Challenger ses choix et vérifier les alternatives.</p>
+          <img src="https://i.imgur.com/8n3xLmN.png" alt="Analyse" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle méthode pour analyser ?</h4>
+              <div class="answer">Repasser la partie sans moteur puis avec un moteur pour confirmer les idées</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a1">Niveau suivant → Gambit dame refusé</button>
+        </div>
+      </article>
+
+      <!-- === AVANCÉ === -->
+      <article id="a1" class="lesson">
+        <div class="lesson-header">
+          <h1>1. Gambit dame refusé</h1>
+          <div class="lesson-meta">
+            <span>30 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>S'équilibre : <strong>1. d4 d5 2. c4 e6</strong>. Les Noirs refusent le pion et cherchent une structure solide. Étudiez les plans typiques, notamment la libération du fou de cases blanches et la préparation du break ...c5.</p>
+          <img src="https://i.imgur.com/9kPzLmN.png" alt="Gambit" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Pourquoi refuser le gambit ?</h4>
+              <div class="answer">Pour éviter les complications tactiques et viser une structure stable</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a2">Suivant → Défense sicilienne</button>
+        </div>
+      </article>
+
+      <article id="a2" class="lesson">
+        <div class="lesson-header">
+          <h1>2. Défense sicilienne</h1>
+          <div class="lesson-meta">
+            <span>35 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La Sicilienne commence par <strong>1. e4 c5</strong>. C'est une défense dynamique qui mène souvent à des parties asymétriques et complexes. Étudiez les lignes principales (Najdorf, Dragon, Scheveningen).</p>
+          <img src="https://i.imgur.com/3xLmN2k.png" alt="Sicilienne" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quel est l'objectif principal des Noirs en Sicilienne ?</h4>
+              <div class="answer">Créer du contre-jeu sur l'aile dame et déséquilibrer la position</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a3">Suivant → Finales de pions</button>
+        </div>
+      </article>
+
+      <article id="a3" class="lesson">
+        <div class="lesson-header">
+          <h1>3. Finales de pions</h1>
+          <div class="lesson-meta">
+            <span>30 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Les finales de pions enseignent la technique : pions passés, opposition, triangulation et conversion d'un avantage matériel en promotion. Étudiez les finales simples (roi + pion vs roi).</p>
+          <img src="https://i.imgur.com/5kLmN2x.png" alt="Finales" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Qu'est-ce que l'opposition ?</h4>
+              <div class="answer">Une situation où le roi adverse est forcé à céder la case; outil clé en finale</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a4">Suivant → Opposition</button>
+        </div>
+      </article>
+
+      <article id="a4" class="lesson">
+        <div class="lesson-header">
+          <h1>4. Opposition</h1>
+          <div class="lesson-meta">
+            <span>20 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>L'opposition est une notion clé en finale de roi et pion : avoir le roi en face de l'adversaire avec une case d'écart est souvent décisif pour gagner des tempi et forcer la promotion.</p>
+          <img src="https://i.imgur.com/9kLmPqR.png" alt="Opposition" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Pourquoi l'opposition est-elle importante ?</h4>
+              <div class="answer">Elle permet de contrôler les cases et d'empêcher l'avancée du roi adverse</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a5">Suivant → Règle du carré</button>
+        </div>
+      </article>
+
+      <article id="a5" class="lesson">
+        <div class="lesson-header">
+          <h1>5. Règle du carré</h1>
+          <div class="lesson-meta">
+            <span>12 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La règle du carré permet de savoir si un roi peut atteindre un pion passé pour l'empêcher de promouvoir. Si le roi adverse est à l'intérieur du carré formé, il peut rattraper le pion.</p>
+          <img src="https://i.imgur.com/6x9xKkZ.png" alt="Carré" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>À quoi sert la règle du carré ?</h4>
+              <div class="answer">Prédire si le roi peut intercepter un pion passé</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a6">Suivant → Zugzwang</button>
+        </div>
+      </article>
+
+      <article id="a6" class="lesson">
+        <div class="lesson-header">
+          <h1>6. Zugzwang</h1>
+          <div class="lesson-meta">
+            <span>18 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le zugzwang est une situation où tout coup affaiblit la position d'un joueur. Forcer l'adversaire à jouer peut être une arme décisive en finale.</p>
+          <img src="https://i.imgur.com/3xLmN2k.png" alt="Zugzwang" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Donne un exemple de zugzwang.</h4>
+              <div class="answer">Un roi obligé de reculer et de céder des cases clés</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a7">Suivant → Calcul profond</button>
+        </div>
+      </article>
+
+      <article id="a7" class="lesson">
+        <div class="lesson-header">
+          <h1>7. Calcul profond</h1>
+          <div class="lesson-meta">
+            <span>30 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Le calcul profond consiste à analyser plusieurs variantes à l'avance, en évaluant les ressources tactiques et positionnelles. Travaillez la visualisation et la précision.</p>
+          <img src="https://i.imgur.com/8n3xLmN.png" alt="Calcul" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle technique pour améliorer le calcul ?</h4>
+              <div class="answer">Faire des exercices tactiques et vérifier toutes les réponses candidate</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a8">Suivant → Prophylaxie</button>
+        </div>
+      </article>
+
+      <article id="a8" class="lesson">
+        <div class="lesson-header">
+          <h1>8. Prophylaxie</h1>
+          <div class="lesson-meta">
+            <span>25 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La prophylaxie est l'art d'empêcher les plans adverses avant qu'ils ne deviennent dangereux. Anticiper les menaces et améliorer sa position en conséquence.</p>
+          <img src="https://i.imgur.com/7mN2xKp.png" alt="Prophylaxie" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Que signifie jouer prophylactiquement ?</h4>
+              <div class="answer">Prendre des mesures pour contrer les idées de l'adversaire</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a9">Suivant → Sacrifice positionnel</button>
+        </div>
+      </article>
+
+      <article id="a9" class="lesson">
+        <div class="lesson-header">
+          <h1>9. Sacrifice positionnel</h1>
+          <div class="lesson-meta">
+            <span>30 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>Un sacrifice positionnel donne du matériel pour obtenir un avantage positionnel durable (cases faibles, initiative, structure). Il est souvent subtil et demande compréhension.</p>
+          <img src="https://i.imgur.com/5kLmN2x.png" alt="Sacrifice" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Pourquoi sacrifier du matériel ?</h4>
+              <div class="answer">Pour obtenir une domination positionnelle ou une attaque décisive</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#a10">Suivant → Préparation de tournoi</button>
+        </div>
+      </article>
+
+      <article id="a10" class="lesson">
+        <div class="lesson-header">
+          <h1>10. Préparation de tournoi</h1>
+          <div class="lesson-meta">
+            <span>40 min</span>
+            <span>Avancé</span>
+          </div>
+        </div>
+        <div class="lesson-content">
+          <p>La préparation d'un tournoi inclut: étude d'ouvertures pertinentes, préparation physique et mentale, gestion du temps et révision de ses parties. Établissez un plan de travail avant l'événement.</p>
+          <img src="https://i.imgur.com/9kPzLmN.png" alt="Tournoi" class="board-img">
+          <div class="exercises">
+            <div class="exercise">
+              <h4>Quelle est une bonne routine avant une partie ?</h4>
+              <div class="answer">Réchauffement tactique, vérification des lignes d'ouverture et relaxation</div>
+            </div>
+          </div>
+          <button class="next-lesson" data-next="#d1">Retour au début → L'échiquier</button>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    // (le script reste identique)
+    document.querySelectorAll('.lessons-list a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        showLesson(this.getAttribute('href'));
+      });
+    });
+
+    document.querySelectorAll('.next-lesson').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-next');
+        showLesson(next);
+      });
+    });
+
+    document.querySelectorAll('.exercise').forEach(ex => {
+      ex.addEventListener('click', () => {
+        ex.classList.toggle('active');
+      });
+    });
+
+    function showLesson(id) {
+      if (!id) return;
+      const target = document.querySelector(id);
+      if (!target) return;
+
+      document.querySelectorAll('.lesson').forEach(l => l.classList.remove('active'));
+      target.classList.add('active');
+
+      document.querySelectorAll('.lessons-list a').forEach(a => a.classList.remove('active'));
+      const sidebarLink = document.querySelector(`.lessons-list a[href="${id}"]`);
+      if (sidebarLink) sidebarLink.classList.add('active');
+
+      target.scrollIntoView({ behavior: 'smooth' });
+      try { history.pushState(null, null, id); } catch (e) { }
+    }
+
+    window.addEventListener('load', () => {
+      const hash = window.location.hash || '#d1';
+      showLesson(hash);
+    });
+
+    window.addEventListener('popstate', () => {
+      const hash = window.location.hash || '#d1';
+      showLesson(hash);
+    });
+  </script>
+</body>
+</html>
